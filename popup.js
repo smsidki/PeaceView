@@ -18,7 +18,7 @@
         const detection = await faceapi.detectSingleFace(img).withFaceLandmarks().withFaceDescriptor();
 
         if (!detection) {
-            status.textContent = "No face detected. Try another image!";
+            status.textContent = "No face detected. Try another image.";
             return;
         }
 
@@ -26,8 +26,15 @@
         chrome.storage.local.get({ censoredFaces: [] }, (data) => {
             const updated = [...data.censoredFaces, desc];
             chrome.storage.local.set({ censoredFaces: updated }, () => {
-                status.textContent = "Face added successfully!";
+                status.textContent = "Face added successfully.";
             });
         });
     });
+
+    document.getElementById('clearFaces').addEventListener('click', () => {
+        chrome.storage.local.remove('censoredFaces', () => {
+            document.getElementById('uploadStatus').innerText = "All custom censorship removed.";
+        });
+    });
+
 })();

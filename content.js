@@ -1,7 +1,8 @@
 (async function() {
     const LOG_TAG = "PeaceView - content.js:";
-    const BLUR_THRESHOLD = 0.4;
-    const DISTANCE_THRESHOLD = 0.65;
+    // Default threshold values (will be overridden by stored values if available)
+    let blurThreshold = 0.4;
+    let distanceThreshold = 0.65;
     // maximum number of entries in the cache to limit memory usage
     const MAX_CACHE_SIZE = 500;
     // minimum time ms between processing batches
@@ -10,6 +11,19 @@
     const BATCH_SIZE = 5;
     // debounce delay ms
     const DEBOUNCE_DELAY = 500;
+
+    // load threshold values from storage
+    await new Promise((resolve) => {
+        chrome.storage.local.get({
+            blurThreshold: 0.4,
+            distanceThreshold: 0.65
+        }, (data) => {
+            blurThreshold = data.blurThreshold;
+            distanceThreshold = data.distanceThreshold;
+            console.log(`${LOG_TAG} loaded thresholds - blur: ${blurThreshold}, distance: ${distanceThreshold}`);
+            resolve();
+        });
+    });
 
     // queue for batch processing
     let imageQueue = [];
@@ -59,7 +73,7 @@
     );
 
     const labeledFaces = [...defaultFaceDescriptors.filter(Boolean), ...customFaceDescriptors];
-    const matcher = new faceapi.FaceMatcher(labeledFaces, DISTANCE_THRESHOLD);
+    const matcher = new faceapi.FaceMatcher(labeledFaces, distanceThreshold);
 
     console.log(`${LOG_TAG} face descriptors loaded`);
 
@@ -235,7 +249,7 @@
 
             const bestMatch = matcher.findBestMatch(detection.descriptor);
             console.log(`${LOG_TAG} best image match: ${bestMatch.toString()}`);
-            const shouldBlur = bestMatch.label !== "unknown" && bestMatch.distance > BLUR_THRESHOLD;
+            const shouldBlur = bestMatch.label !== "unknown" && bestMatch.distance > blurThreshold;
 
             // cache the result
             processedImages.set(img.src, { 

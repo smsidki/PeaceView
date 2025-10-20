@@ -54,8 +54,8 @@
 
     // and custom descriptors (uploaded by user)
     const customFaceData = await loadCensoredFaces();
-    const customFaceDescriptors = (customFaceData || []).map((desc, i) =>
-        new faceapi.LabeledFaceDescriptors(`UserFace${i}`, [new Float32Array(desc)])
+    const customFaceDescriptors = (customFaceData || []).map((datum) =>
+        new faceapi.LabeledFaceDescriptors(datum.name, [new Float32Array(datum.descriptor)])
     );
 
     const labeledFaces = [...defaultFaceDescriptors.filter(Boolean), ...customFaceDescriptors];
@@ -256,7 +256,7 @@
                         imgElement.title = `Blurred: ${bestMatch.label}`;
                     }
                 }
-                console.log(`${LOG_TAG} blurred ${bestMatch.label}`);
+                console.log(`${LOG_TAG} blurred based on image reference: ${bestMatch.label}`);
             }
         } catch (e) {
             if (e instanceof DOMException && e.name === "SecurityError") {
@@ -287,7 +287,7 @@
     async function loadCensoredFaces() {
         return new Promise((resolve) => {
             chrome.storage.local.get({ censoredFaces: [] }, (data) => {
-                resolve(data.censoredFaces.map(f => new Float32Array(f)));
+                resolve(data.censoredFaces);
             });
         });
     }

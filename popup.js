@@ -19,6 +19,7 @@
 
         if (!detection) {
             status.textContent = "No face detected. Try another image.";
+            status.className = "error";
             return;
         }
 
@@ -27,13 +28,15 @@
             const updated = [...data.censoredFaces, desc];
             chrome.storage.local.set({ censoredFaces: updated }, () => {
                 status.textContent = "Face added successfully.";
+                status.className = "success";
             });
         });
     });
 
     document.getElementById('clearFaces').addEventListener('click', () => {
         chrome.storage.local.remove('censoredFaces', () => {
-            document.getElementById('uploadStatus').innerText = "All custom censorship removed.";
+            status.textContent = "All custom censorship removed.";
+            status.className = "success";
         });
     });
 

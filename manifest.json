@@ -7,7 +7,7 @@
   "content_scripts": [
     {
       "matches": ["<all_urls>"],
-      "js": ["face-api.min.js", "content.js"],
+      "js": ["face-api.min.js", "content.js", "popup.css"],
       "run_at": "document_idle"
     }
   ],
